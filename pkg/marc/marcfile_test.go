@@ -543,3 +543,22 @@ func newRecord(isXML bool, t *testing.T) Record {
 		},
 	}
 }
+
+func TestShortControlFields(t *testing.T) {
+	data := []byte("7\x1eDLC\x1eta\x1e  \x1fa\x1e")
+	dirs := []byte("001000200000003000400002007000300006245000500009")
+	var rec Record
+	if err := processDataIntoRecord(data, dirs, &rec); err != nil {
+		t.Fatal(err)
+	}
+
+	// The short 245 has no subfield value and should still be skipped.
+	want := []Field{
+		{Tag: "001", Value: "7"},
+		{Tag: "003", Value: "DLC"},
+		{Tag: "007", Value: "ta"},
+	}
+	if diff := cmp.Diff(want, rec.Fields); diff != "" {
+		t.Errorf("fields mismatch (-want +got):\n%s", diff)
+	}
+}

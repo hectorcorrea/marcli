@@ -232,8 +232,8 @@ func processDataIntoRecord(data, dirs []byte, rec *Record) error {
 			return newIncorrectFieldLengthError(details)
 		}
 		fdata := data[begin : begin+length-1] // length includes field terminator
-		// TODO: make this magic number a constant
-		if len(fdata) > 4 { // ignore illegal data
+		// Control fields have no indicators or subfield prefix.
+		if len(fdata) > 4 || (len(fdata) > 0 && (Field{Tag: tag}).IsControlField()) {
 			df, err := MakeField(tag, fdata)
 			if err != nil {
 				return err
